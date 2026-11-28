@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Pending requests{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Pending requests</h1>
+    <p class="muted">Review each request. Approving reduces the employee's balance.</p>
+  </div>
+</header>
+
+<section class="stats">
+  <div class="stat wait"><span class="stat-icon">⏳</span><div><span class="stat-num">{{ pending|length }}</span><span>waiting for you</span></div></div>
+  <div class="stat ok"><span class="stat-icon">✔</span><div><span class="stat-num">{{ approved_total }}</span><span>approved so far</span></div></div>
+  <div class="stat bad"><span class="stat-icon">✖</span><div><span class="stat-num">{{ rejected_total }}</span><span>rejected so far</span></div></div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Waiting for a decision</h2></div>
+  {% if pending %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Employee</th><th>From</th><th>To</th><th>Days</th><th>Balance</th><th>Reason</th><th class="actions-col">Decision</th></tr>
+      </thead>
+      <tbody>
+        {% for leave in pending %}
+        <tr>
+          <td><div class="emp"><span class="emp-av">{{ leave.employee.first_name|default:leave.employee.username|slice:":1"|upper }}</span><strong>{{ leave.employee.get_full_name|default:leave.employee.username }}</strong></div></td>
+          <td class="nowrap">{{ leave.from_date|date:"D, d M Y" }}</td>
+          <td class="nowrap">{{ leave.to_date|date:"D, d M Y" }}</td>
+          <td><span class="days-pill">{{ leave.days }}</span></td>
+          <td>
+            {{ leave.employee.profile.leave_balance }}
+            {% if not leave.enough_balance %}<span class="badge rejected">Too few</span>{% endif %}
+          </td>
+          <td class="reason">{{ leave.reason }}</td>
+          <td class="actions-col">
+            <div class="actions">
+              <form method="post" action="{% url 'decide_leave' leave.pk 'approve' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-approve btn-small" {% if not leave.enough_balance %}disabled title="Not enough leave balance"{% endif %}>Approve</button>
+              </form>
+              <form method="post" action="{% url 'decide_leave' leave.pk 'reject' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-reject btn-small">Reject</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon">🎉</div>
+    <p><strong>You are all caught up</strong></p>
+    <p class="muted">New leave requests from employees will appear here.</p>
+  </div>
+  {% endif %}
+</section>
+
+{% if recent %}
+<section class="panel">
+  <div class="panel-head"><h2>Recent decisions</h2></div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Employee</th><th>From</th><th>To</th><th>Days</th><th>Status</th><th>Decided on</th></tr></thead>
+      <tbody>
+        {% for leave in recent %}
+        <tr>
+          <td>{{ leave.employee.get_full_name|default:leave.employee.username }}</td>
+          <td>{{ leave.from_date|date:"d M Y" }}</td>
+          <td>{{ leave.to_date|date:"d M Y" }}</td>
+          <td><span class="days-pill">{{ leave.days }}</span></td>
+          <td><span class="badge {{ leave.status|lower }}">{{ leave.status }}</span></td>
+          <td>{{ leave.decided_on|date:"d M Y, H:i" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

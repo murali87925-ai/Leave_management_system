@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block title %}My dashboard{% endblock %}
+{% block content %}
+<header class="page-head">
+  <div>
+    <h1>Hello, {{ user.first_name|default:user.username }} 👋</h1>
+    <p class="muted">Here is your leave balance and every request you have made.</p>
+  </div>
+  <a href="{% url 'apply_leave' %}" class="btn btn-primary">+ Apply for leave</a>
+</header>
+
+<section class="hero-row">
+  <div class="balance-card">
+    <div class="ring">
+      <svg viewBox="0 0 120 120" width="170" height="170">
+        <circle cx="60" cy="60" r="54" class="ring-bg"/>
+        <circle cx="60" cy="60" r="54" class="ring-fg" style="stroke-dasharray: 339.3; stroke-dashoffset: {{ ring_offset }};"/>
+      </svg>
+      <div class="ring-text"><b>{{ balance }}</b><span>of {{ total }} days</span></div>
+    </div>
+    <div class="balance-info">
+      <h2>Leave balance</h2>
+      <p>You have <strong>{{ balance }} day{{ balance|pluralize }}</strong> left. You have used {{ used }} so far this year.</p>
+      <p class="small">Sundays are never counted against your balance.</p>
+    </div>
+  </div>
+
+  <div class="chips">
+    <div class="chip wait"><span class="chip-num">{{ pending_count }}</span><span>Pending</span></div>
+    <div class="chip ok"><span class="chip-num">{{ approved_count }}</span><span>Approved</span></div>
+    <div class="chip bad"><span class="chip-num">{{ rejected_count }}</span><span>Rejected</span></div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h2>Leave history</h2></div>
+  {% if leave_requests %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Applied on</th><th>From</th><th>To</th><th>Days</th><th>Reason</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        {% for leave in leave_requests %}
+        <tr>
+          <td class="nowrap">{{ leave.applied_on|date:"d M Y" }}</td>
+          <td class="nowrap">{{ leave.from_date|date:"D, d M Y" }}</td>
+          <td class="nowrap">{{ leave.to_date|date:"D, d M Y" }}</td>
+          <td><span class="days-pill">{{ leave.days }}</span></td>
+          <td class="reason">{{ leave.reason }}</td>
+          <td><span class="badge {{ leave.status|lower }}">{{ leave.status }}</span></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="empty">
+    <div class="empty-icon">🌴</div>
+    <p><strong>No leave requests yet</strong></p>
+    <p class="muted">When you apply for leave, it will show up here with its status.</p>
+    <a href="{% url 'apply_leave' %}" class="btn btn-primary">Apply for leave</a>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

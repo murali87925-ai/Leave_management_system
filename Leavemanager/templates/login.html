@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ role_label }} login{% endblock %}
+{% block body %}
+<div class="login">
+  <div class="login-inner">
+    <section class="login-intro">
+      <div class="brand">
+        <span class="brand-mark">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/><path d="m9 15 2 2 4-4"/></svg>
+        </span>
+        <span>Leave Manager</span>
+      </div>
+
+      <h1>Seamless <em>Leave</em> Management Solution</h1>
+      <p class="intro-text">Apply for leave, get it approved and track your balance in one secure place. The leave rules are applied for you automatically.</p>
+
+      <ul class="feature-list">
+        <li>
+          <span class="f-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/></svg></span>
+          Online leave requests
+        </li>
+        <li>
+          <span class="f-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          Secure access with session login
+        </li>
+        <li>
+          <span class="f-icon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg></span>
+          Manager approval and live balance
+        </li>
+      </ul>
+    </section>
+
+    <section class="login-card-wrap">
+      <form method="post" class="login-card" novalidate>
+        {% csrf_token %}
+
+        <div class="role-tabs" role="tablist">
+          <a href="{% url 'login' %}" class="{% if role == 'employee' %}active{% endif %}" role="tab">Employee login</a>
+          <a href="{% url 'manager_login' %}" class="{% if role == 'manager' %}active{% endif %}" role="tab">Manager login</a>
+        </div>
+
+        <h2>Welcome Back</h2>
+        <p class="card-sub">Enter your {{ role_label|lower }} username and password to continue.</p>
+
+        {% for message in messages %}<div class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+
+        {% if locked_seconds %}
+          <div class="lock-banner" role="alert">
+            <strong>Login blocked</strong>
+            <span>{{ error }}</span>
+            <span class="lock-timer">Try again in <b id="lockTimer" data-seconds="{{ locked_seconds }}">--:--</b></span>
+          </div>
+        {% elif error %}
+          <div class="message error" role="alert">{{ error }}</div>
+        {% endif %}
+
+        <label class="field">
+          <span>Username</span>
+          <div class="input-icon">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+            <input type="text" name="username" placeholder="Enter your username" autocomplete="username" required autofocus {% if locked_seconds %}disabled{% endif %}>
+          </div>
+        </label>
+        <label class="field">
+          <span>Password</span>
+          <div class="input-icon">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="3"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required {% if locked_seconds %}disabled{% endif %}>
+            <button type="button" class="eye" id="togglePw" aria-label="Show password">Show</button>
+          </div>
+        </label>
+
+        <div class="attempts" aria-label="Failed login attempts">
+          <span>Failed attempts</span>
+          <span class="attempt-dots">{% for used in attempts %}<i class="{% if used %}used{% endif %}"></i>{% endfor %}</span>
+          <small>3 wrong tries blocks login</small>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" {% if locked_seconds %}disabled{% endif %}>
+          Login as {{ role_label }}
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+
+        <p class="card-foot">
+          {% if role == 'employee' %}Are you a manager? <a href="{% url 'manager_login' %}">Use the manager login</a>
+          {% else %}Are you an employee? <a href="{% url 'login' %}">Use the employee login</a>{% endif %}
+        </p>
+      </form>
+    </section>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/login.js' %}"></script>{% endblock %}
